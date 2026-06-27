@@ -1,0 +1,159 @@
+"""
+Script: Download dan proses semua dataset Aceh Otsus Watch.
+Jalankan satu kali untuk setup awal.
+
+Usage: python scripts/build_parquet.py
+"""
+import httpx
+import polars as pl
+import duckdb
+from pathlib import Path
+from utils.constants import OTSUS_TOTAL_TAHUNAN
+
+PROCESSED = Path("data/processed")
+DB_PATH = "data/aceh_otsus.duckdb"
+
+URLS = {
+    "otsus_kab": (
+        "https://data.acehprov.go.id/dataset/7499bd19-ff80-4524-a5a2-01342ef6f882"
+        "/resource/76b26283-3704-4268-8567-9a9cdcc7df8f/download/otsus-aceh.csv"
+    ),
+    "kemiskinan_kab": (
+        "https://data.acehprov.go.id/dataset/eab3711f-aa08-4ab8-aea7-c3459e68ebf1"
+        "/resource/b1849aab-1fc6-49fe-bbdb-271dab8e0cc6"
+        "/download/garis-kemiskinan-aceh-menurut-kabupaten-kota.csv"
+    ),
+}
+
+
+def download_csv(url: str, name: str) -> pl.DataFrame:
+    """Download CSV dari OpenData Aceh (separator semicolon)."""
+    print(f"📥 Downloading {name}...")
+    try:
+        r = httpx.get(url, timeout=30.0, follow_redirects=True)
+        r.raise_for_status()
+        # OpenData Aceh pakai semicolon
+        from io import StringIO
+        df = pl.read_csv(StringIO(r.text), separator=";")
+        print(f"   ✅ {len(df)} baris")
+        return df
+    except Exception as e:
+        print(f"   ❌ Gagal: {e}")
+        return pl.DataFrame()
+
+
+def process_otsus_kabupaten(df: pl.DataFrame) -> pl.DataFrame:
+    """Bersihkan dan standardisasi data Dana Otsus per kabupaten."""
+    if df.is_empty():
+        return df
+    return (
+        df
+        .rename({
+            "kemendagri_nama_kabupaten_kota": "kabupaten",
+            "kemendagri_kode_kabupaten_kota": "kode_kabupaten",
+        })
+        .select(["kabupaten", "kode_kabupaten", "tahun", "dana_otsus"])
+        .with_columns([
+            pl.col("kabupaten").str.strip_chars(),
+            pl.col("dana_otsus").cast(pl.Int64),
+            (pl.col("dana_otsus") / 1_000_000_000).alias("dana_otsus_miliar"),
+        ])
+        .sort(["kabupaten", "tahun"])
+    )
+
+
+def process_kemiskinan(df: pl.DataFrame) -> pl.DataFrame:
+    """Bersihkan data kemiskinan per kabupaten."""
+    if df.is_empty():
+        return df
+    
+    kab_col = next(
+        (c for c in df.columns if "nama" in c.lower() and ("kabupaten" in c.lower() or "kota" in c.lower())),
+        None
+    ) or next(
+        (c for c in df.columns if "kabupaten" in c.lower() or "kota" in c.lower()),
+        df.columns[0]
+    )
+    gk_col = next(
+        (c for c in df.columns if "garis" in c.lower() or "kemiskinan" in c.lower()),
+        df.columns[-2]
+    )
+    return (
+        df
+        .select([kab_col, "tahun", gk_col])
+        .rename({kab_col: "kabupaten", gk_col: "garis_kemiskinan"})
+        .with_columns([
+            pl.col("kabupaten").cast(pl.Utf8).str.strip_chars(),
+            pl.col("garis_kemiskinan").cast(pl.Int64, strict=False),
+        ])
+        .drop_nulls()
+    )
+
+
+def build_otsus_total() -> pl.DataFrame:
+    """Buat tabel total Dana Otsus 2008-2026 dari konstanta."""
+    rows = []
+    for tahun, total in OTSUS_TOTAL_TAHUNAN.items():
+        rows.append({
+            "tahun": tahun,
+            "total_otsus": total,
+            "total_otsus_triliun": round(total / 1e12, 2),
+            "periode": "2% DAU (2008–2022)" if tahun <= 2022 else "1% DAU (2023–2027)",
+            "sumber": "CSV OpenData Aceh" if tahun <= 2020 else "APBN / BPKA Aceh",
+        })
+    return pl.DataFrame(rows).sort("tahun")
+
+
+def register_to_duckdb(name: str, df: pl.DataFrame, conn: duckdb.DuckDBPyConnection):
+    """Register DataFrame sebagai tabel DuckDB."""
+    conn.execute(f"CREATE OR REPLACE TABLE {name} AS SELECT * FROM df")
+    print(f"   ✅ DuckDB: {name} ({len(df)} baris)")
+
+
+def main():
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    conn = duckdb.connect(DB_PATH)
+    conn.execute("INSTALL fts; LOAD fts;")
+
+    print("=" * 50)
+    print("Aceh Otsus Watch — Build Database")
+    print("=" * 50)
+
+    # 1. Dana Otsus per kabupaten (2008-2020)
+    raw_otsus = download_csv(URLS["otsus_kab"], "Dana Otsus per Kabupaten")
+    df_otsus = process_otsus_kabupaten(raw_otsus)
+    if not df_otsus.is_empty():
+        df_otsus.write_parquet(PROCESSED / "otsus_kabupaten.parquet")
+        register_to_duckdb("otsus_kabupaten", df_otsus, conn)
+
+    # 2. Dana Otsus total 2008-2026 (dari konstanta)
+    df_total = build_otsus_total()
+    df_total.write_parquet(PROCESSED / "otsus_total.parquet")
+    register_to_duckdb("otsus_total", df_total, conn)
+    print(f"✅ Otsus total: {len(df_total)} tahun (2008–2026)")
+
+    # 3. Kemiskinan per kabupaten (2005-2022)
+    raw_miskin = download_csv(URLS["kemiskinan_kab"], "Kemiskinan per Kabupaten")
+    df_miskin = process_kemiskinan(raw_miskin)
+    if not df_miskin.is_empty():
+        df_miskin.write_parquet(PROCESSED / "kemiskinan_kabupaten.parquet")
+        register_to_duckdb("kemiskinan_kabupaten", df_miskin, conn)
+
+    # 4. IPM (download manual dari OpenData Aceh, simpan di data/raw/ipm.csv)
+    ipm_path = Path("data/raw/ipm.csv")
+    if ipm_path.exists():
+        df_ipm = pl.read_csv(ipm_path, separator=";", infer_schema_length=500)
+        df_ipm.write_parquet(PROCESSED / "ipm_kabupaten.parquet")
+        register_to_duckdb("ipm_kabupaten", df_ipm, conn)
+        print(f"✅ IPM: {len(df_ipm)} baris")
+    else:
+        print("⚠️  IPM belum ada. Download dari:")
+        print("   https://data.acehprov.go.id/dataset/indeks-pembangunan-manusia-ipm-provinsi-aceh-menurut-kabupaten-kota")
+        print("   Simpan ke: data/raw/ipm.csv")
+
+    conn.close()
+    print("\n✅ Selesai! Jalankan: python scripts/fetch_gdelt.py")
+
+
+if __name__ == "__main__":
+    main()

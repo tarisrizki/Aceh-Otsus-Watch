@@ -1,0 +1,12 @@
+.env
+__pycache__/
+*.pyc
+.DS_Store
+data/raw/bps/*.csv
+data/aceh_intelligence.duckdb
+data/aceh_otsus.duckdb
+*.egg-info/
+.venv/
+venv/
+P.MD
+p.md
