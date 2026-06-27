@@ -5,9 +5,9 @@ import plotly.express as px
 from utils.loader import load_otsus_kabupaten, load_ipm_kabupaten, tampilkan_catatan_sumber
 from utils.ui_components import PREMIUM_CSS, page_header
 
-st.set_page_config(page_title="Efektivitas IPM | Aceh Otsus Watch", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Efektivitas IPM | Aceh Otsus Watch", layout="wide")
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
-st.markdown(page_header("Efektivitas: Berapa IPM yang Didapat per Miliar Otsus?", "Analisis korelasi antara total dana yang diterima dengan peningkatan Indeks Pembangunan Manusia (IPM)", "📊"), unsafe_allow_html=True)
+st.markdown(page_header("Efektivitas: Berapa IPM yang Didapat per Miliar Otsus?", "Analisis korelasi antara total dana yang diterima dengan peningkatan Indeks Pembangunan Manusia (IPM)"), unsafe_allow_html=True)
 
 df_otsus = load_otsus_kabupaten()
 df_ipm = load_ipm_kabupaten()
@@ -38,34 +38,35 @@ df_merged = df_otsus_total.join(df_delta, on="kabupaten", how="inner")
 # Hitung Efisiensi
 df_merged = df_merged.with_columns([
     (pl.col("delta_ipm") / pl.col("total_otsus_miliar") * 1000).alias("efisiensi"),  # dikali 1000 agar angkanya enak dibaca
-]).sort("efisiensi", descending=True)
+]).sort("efisiensi", descending=False) # Ascending so highest is at the top in horizontal bar chart
 
 # ── Visualisasi ──────────────────────────────────────────────────────────────
 
 col1, col2 = st.columns([3, 2])
 
 with col1:
-    st.markdown("#### Kenaikan IPM vs Total Dana Otsus (2008-2020)")
-    fig = px.scatter(
+    st.markdown("#### Peringkat Efektivitas Otsus terhadap IPM (2008-2020)")
+    fig = px.bar(
         df_merged.to_pandas(), 
-        x="total_otsus_miliar", y="delta_ipm",
-        text="kabupaten",
+        x="efisiensi", y="kabupaten",
+        orientation="h",
         color="efisiensi",
-        color_continuous_scale=["#ef4444", "#ffd200", "#38ef7d"],  # Merah (rendah) -> Hijau (tinggi)
+        color_continuous_scale=["#FF375F", "#FF9F0A", "#30D158"],  # Merah (rendah) -> Hijau (tinggi)
         labels={
-            "total_otsus_miliar": "Total Otsus 2008-2020 (Miliar Rp)", 
-            "delta_ipm": "Kenaikan IPM (2010-2023)"
+            "efisiensi": "Skor Efektivitas (Kenaikan per Miliar Rp)", 
+            "kabupaten": ""
         }
     )
-    fig.update_traces(textposition='top center', marker=dict(size=12, line=dict(width=1, color='White')))
+    fig.update_traces(marker_line_width=0)
     fig.update_layout(
-        template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter"),
+        font=dict(family="Inter", color="rgba(255,255,255,0.8)"),
         height=600,
         coloraxis_colorbar=dict(title="Skor Efisiensi"),
         margin=dict(l=0, r=20, t=10, b=10),
+        xaxis=dict(showgrid=False, zeroline=False),
+        yaxis=dict(gridcolor="rgba(255,255,255,0.05)", zeroline=False)
     )
     st.plotly_chart(fig, use_container_width=True)
 
@@ -81,7 +82,7 @@ with col2:
         
         st.markdown(f"""
         <div class="glass-card">
-            <h4 style="color: #38ef7d;">✅ Paling Efisien</h4>
+            <h4 style="color: #30D158;">Paling Efisien</h4>
             <p><strong>{most_efficient['kabupaten']}</strong> menghasilkan kenaikan IPM terbesar 
             (+{most_efficient['delta_ipm']:.2f}) relatif terhadap dana Otsus yang diterima 
             (Rp {most_efficient['total_otsus_miliar']:,.0f} miliar).</p>
@@ -90,7 +91,7 @@ with col2:
         
         st.markdown(f"""
         <div class="glass-card">
-            <h4 style="color: #ef4444;">⚠️ Perlu Perhatian</h4>
+            <h4 style="color: #FF375F;">Perlu Perhatian</h4>
             <p><strong>{least_efficient['kabupaten']}</strong> memiliki efisiensi konversi terendah. 
             Hanya naik +{least_efficient['delta_ipm']:.2f} poin IPM meskipun menerima 
             Rp {least_efficient['total_otsus_miliar']:,.0f} miliar.</p>
@@ -99,7 +100,7 @@ with col2:
 
         st.markdown(f"""
         <div class="glass-card">
-            <h4 style="color: #00d2ff;">💰 Dana Terbesar</h4>
+            <h4 style="color: #0A84FF;">Dana Terbesar</h4>
             <p><strong>{max_otsus['kabupaten']}</strong> menerima Otsus terbesar (Rp {max_otsus['total_otsus_miliar']:,.0f} miliar).
             IPM-nya naik +{max_otsus['delta_ipm']:.2f} poin. Efisiensi konversinya 
             berada di peringkat {df_merged.select(pl.arg_where(pl.col("kabupaten") == max_otsus['kabupaten'])).item() + 1} dari {len(df_merged)} kabupaten.</p>
@@ -108,6 +109,6 @@ with col2:
 
 st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
 st.markdown("#### Tabel Data Efisiensi")
-st.dataframe(df_merged.to_pandas().style.format({"total_otsus_miliar": "{:,.2f}", "efisiensi": "{:.4f}"}), use_container_width=True)
+st.dataframe(df_merged.to_pandas().style.format({"total_otsus_miliar": "{:,.2f}", "efisiensi": "{:.4f}"}), width="stretch")
 
 tampilkan_catatan_sumber()

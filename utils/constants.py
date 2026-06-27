@@ -44,18 +44,31 @@ CATATAN_DATA = (
 ACEH_KEYWORDS_GDELT = {
     "otsus": [
         "dana otsus Aceh", "Aceh otonomi khusus",
-        "Aceh special autonomy fund", "DOKA Aceh"
+        "Aceh special autonomy fund", "DOKA Aceh",
+        "dana otonomi khusus aceh", "evaluasi otsus aceh",
+        "pengelolaan dana otsus aceh", "anggaran otsus aceh",
+        "beasiswa otsus aceh", "program otsus aceh"
     ],
     "kemiskinan": [
-        "Aceh poverty", "kemiskinan Aceh", "Aceh poor"
+        "Aceh poverty", "kemiskinan Aceh", "Aceh miskin",
+        "penduduk miskin aceh", "garis kemiskinan aceh",
+        "pengentasan kemiskinan aceh", "aceh termiskin sumatera",
+        "kesejahteraan warga aceh", "masyarakat miskin aceh",
+        "angka kemiskinan aceh otsus"
     ],
     "korupsi_otsus": [
         "korupsi otsus Aceh", "Aceh corruption otonomi",
-        "penyelewengan dana Aceh"
+        "penyelewengan dana Aceh", "KPK aceh otsus",
+        "tersangka korupsi aceh", "korupsi beasiswa aceh",
+        "dugaan korupsi dana otonomi", "penyalahgunaan dana otsus aceh",
+        "sidang korupsi otsus aceh", "audit dana otsus aceh"
     ],
     "pembangunan": [
         "pembangunan Aceh", "Aceh development",
-        "infrastruktur Aceh"
+        "infrastruktur Aceh", "proyek otsus aceh",
+        "pembangunan jalan aceh", "proyek mangkrak aceh",
+        "pembangunan gedung aceh", "tender proyek aceh",
+        "fasilitas publik aceh", "proyek jembatan aceh"
     ],
 }
 

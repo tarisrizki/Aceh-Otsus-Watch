@@ -32,7 +32,12 @@ def load_kemiskinan_kabupaten() -> pl.DataFrame:
 
 
 def load_ipm_kabupaten() -> pl.DataFrame:
-    return _safe_load("ipm_kabupaten.parquet")
+    df = _safe_load("ipm_kabupaten.parquet")
+    if not df.is_empty():
+        df = df.with_columns(
+            pl.col("kabupaten").str.replace("Kab. ", "Kabupaten ", literal=True)
+        )
+    return df
 
 
 def load_gdelt() -> pl.DataFrame:

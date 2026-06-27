@@ -5,14 +5,14 @@ import plotly.express as px
 from utils.loader import load_gdelt, tampilkan_catatan_sumber
 from utils.ui_components import PREMIUM_CSS, page_header
 
-st.set_page_config(page_title="Validasi Media | Aceh Otsus Watch", page_icon="📰", layout="wide")
+st.set_page_config(page_title="Validasi Media | Aceh Otsus Watch", layout="wide")
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
-st.markdown(page_header("Apa Kata Media tentang Dana Otsus?", "Analisis sentimen berita GDELT 2.0 dan liputan lokal terkait efektivitas dana otonomi khusus", "📰"), unsafe_allow_html=True)
+st.markdown(page_header("Apa Kata Media tentang Dana Otsus?", "Analisis sentimen berita (via Google News RSS) dan liputan lokal terkait efektivitas dana otonomi khusus"), unsafe_allow_html=True)
 
 df_gdelt = load_gdelt()
 
 if df_gdelt.is_empty():
-    st.info("Data berita belum tersedia. Silakan jalankan `python scripts/fetch_gdelt.py` untuk mengumpulkan data berita GDELT terbaru.")
+    st.info("Data berita belum tersedia. Silakan jalankan `python scripts/fetch_gdelt.py` untuk mengambil data berita terbaru dari Google News RSS.")
     st.stop()
 
 # ── Sentimen Overview ────────────────────────────────────────────────────────
@@ -43,19 +43,19 @@ with col1:
             color = "#ef4444"
             
         st.markdown(f"""
-        <div class="glass-card" style="text-align: center; border-color: {color}50;">
-            <div style="font-size: 1.1rem; color: rgba(255,255,255,0.7);">Rata-rata Sentimen Media</div>
-            <div style="font-size: 3.5rem; font-weight: bold; color: {color}; margin: 0.5rem 0;">{avg_tone:.2f}</div>
-            <div style="font-size: 1.5rem; color: {color};">{status}</div>
-            <div style="font-size: 0.8rem; margin-top: 1rem; color: rgba(255,255,255,0.5);">Berdasarkan {len(df_otsus)} artikel internasional dan lokal via GDELT 2.0</div>
+        <div class="glass-card">
+            <div style='text-align: center; font-size: 1.1rem; color: rgba(255,255,255,0.7);'>Rata-rata Sentimen Media</div>
+            <div style='text-align: center; font-size: 3.5rem; font-weight: bold; color: {color};'>{avg_tone:.2f}</div>
+            <div style='text-align: center; font-size: 1.5rem; color: {color};'>{status}</div>
+            <div style='text-align: center; font-size: 0.85rem; margin-top: 1rem; color: rgba(255,255,255,0.4);'>Berdasarkan {len(df_otsus)} artikel berita</div>
         </div>
         """, unsafe_allow_html=True)
         
+        st.write("")
         st.markdown("""
         <div class="glass-card">
-            <h4 style="color: #ff6b9d;">Data Resmi vs Sentimen Media</h4>
-            <p>Pemerintah sering merilis data bahwa Dana Otsus berhasil membangun infrastruktur dan menekan angka kemiskinan. 
-            Namun, validasi media di atas menunjukkan bagaimana realita di lapangan ditangkap oleh pemberitaan.</p>
+            <h4 style="margin-top: 0;">Data Resmi vs Sentimen Media</h4>
+            <p style="color: rgba(255,255,255,0.8); font-size: 0.95rem;">Pemerintah sering merilis data bahwa Dana Otsus berhasil membangun infrastruktur dan menekan angka kemiskinan. Namun, validasi media di atas menunjukkan bagaimana realita di lapangan ditangkap oleh pemberitaan.</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -80,11 +80,14 @@ with col2:
             fig.add_hline(y=0, line_dash="dash", line_color="rgba(255,255,255,0.2)")
             
             fig.update_layout(
-                template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(0,0,0,0)", font=dict(family="Inter"),
+                paper_bgcolor="rgba(0,0,0,0)",
+                plot_bgcolor="rgba(0,0,0,0)",
+                font=dict(family="Inter", color="rgba(255,255,255,0.8)"),
                 height=350, margin=dict(l=0, r=20, t=40, b=10),
+                xaxis=dict(showgrid=False, zeroline=False),
+                yaxis=dict(gridcolor="rgba(255,255,255,0.05)", zeroline=False)
             )
-            fig.update_traces(line=dict(color="#b794f6", width=3), marker=dict(size=8))
+            fig.update_traces(line=dict(color="#0A84FF", width=3, shape="spline"), marker=dict(size=8, color="#0A84FF"))
             st.plotly_chart(fig, use_container_width=True)
 
 st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)

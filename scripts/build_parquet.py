@@ -143,6 +143,32 @@ def main():
     ipm_path = Path("data/raw/ipm.csv")
     if ipm_path.exists():
         df_ipm = pl.read_csv(ipm_path, separator=";", infer_schema_length=500)
+        df_ipm = df_ipm.select([
+            pl.col("bps_nama_kabupaten_kota").alias("kabupaten"),
+            pl.col("tahun").cast(pl.Int32),
+            pl.col("indeks_pembangunan_manusia").alias("ipm")
+        ])
+        df_ipm = df_ipm.with_columns(
+            pl.when(pl.col("kabupaten") == "Kabupaten Simeulue").then(pl.lit("Kab. Simeulue"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Singkil").then(pl.lit("Kab. Aceh Singkil"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Selatan").then(pl.lit("Kab. Aceh Selatan"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Tenggara").then(pl.lit("Kab. Aceh Tenggara"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Timur").then(pl.lit("Kab. Aceh Timur"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Tengah").then(pl.lit("Kab. Aceh Tengah"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Barat").then(pl.lit("Kab. Aceh Barat"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Besar").then(pl.lit("Kab. Aceh Besar"))
+              .when(pl.col("kabupaten") == "Kabupaten Pidie").then(pl.lit("Kab. Pidie"))
+              .when(pl.col("kabupaten") == "Kabupaten Bireuen").then(pl.lit("Kab. Bireuen"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Utara").then(pl.lit("Kab. Aceh Utara"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Barat Daya").then(pl.lit("Kab. Aceh Barat Daya"))
+              .when(pl.col("kabupaten") == "Kabupaten Gayo Lues").then(pl.lit("Kab. Gayo Lues"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Tamiang").then(pl.lit("Kab. Aceh Tamiang"))
+              .when(pl.col("kabupaten") == "Kabupaten Nagan Raya").then(pl.lit("Kab. Nagan Raya"))
+              .when(pl.col("kabupaten") == "Kabupaten Aceh Jaya").then(pl.lit("Kab. Aceh Jaya"))
+              .when(pl.col("kabupaten") == "Kabupaten Bener Meriah").then(pl.lit("Kab. Bener Meriah"))
+              .when(pl.col("kabupaten") == "Kabupaten Pidie Jaya").then(pl.lit("Kab. Pidie Jaya"))
+              .otherwise(pl.col("kabupaten")).alias("kabupaten")
+        )
         df_ipm.write_parquet(PROCESSED / "ipm_kabupaten.parquet")
         register_to_duckdb("ipm_kabupaten", df_ipm, conn)
         print(f"✅ IPM: {len(df_ipm)} baris")

@@ -4,9 +4,9 @@ from utils.llm_chat import chat_with_data, is_groq_configured
 from utils.ui_components import PREMIUM_CSS, page_header
 from utils.loader import tampilkan_catatan_sumber
 
-st.set_page_config(page_title="Tanya Otsus | Aceh Otsus Watch", page_icon="🤖", layout="wide")
+st.set_page_config(page_title="Tanya Otsus | Aceh Otsus Watch", layout="wide")
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
-st.markdown(page_header("Tanya Otsus (AI)", "Chat dengan AI asisten yang terhubung ke database Dana Otsus Aceh", "🤖"), unsafe_allow_html=True)
+st.markdown(page_header("Tanya Otsus (AI)", "Chat dengan AI asisten yang terhubung ke database Dana Otsus Aceh"), unsafe_allow_html=True)
 
 # Extra chat styling
 st.markdown("""
@@ -45,18 +45,7 @@ if not is_groq_configured():
     st.stop()
 
 # ── Chat Interface ───────────────────────────────────────────────────────────
-st.markdown("""
-<div class="glass-card" style="padding:1rem;">
-    <div style="color:rgba(255,255,255,0.7); font-size:0.85rem; line-height:1.6;">
-        💡 <strong>Contoh pertanyaan untuk AI:</strong><br>
-        • "Kabupaten mana yang paling efisien menggunakan dana otsus?"<br>
-        • "Berapa total dana otsus yang diterima Bireuen sejak 2008?"<br>
-        • "Bandingkan IPM Aceh Utara sebelum dan sesudah menerima dana otsus besar"<br>
-        • "Apakah ada korelasi antara dana otsus dan penurunan kemiskinan?"<br>
-        • "Tahun berapa dana otsus Aceh paling besar?"
-    </div>
-</div>
-""", unsafe_allow_html=True)
+
 
 # Initialize chat history
 if "messages" not in st.session_state:
@@ -92,7 +81,7 @@ if prompt := st.chat_input("Tanya seputar Dana Otsus Aceh..."):
                     from utils.llm_chat import execute_llm_sql
                     df_result = execute_llm_sql(result["sql"])
                     if df_result is not None and not df_result.is_empty():
-                        st.dataframe(df_result.to_pandas(), use_container_width=True)
+                        st.dataframe(df_result.to_pandas(), width="stretch")
                     else:
                         st.info("Query berhasil dijalankan, namun tidak ada data yang ditemukan.")
                         

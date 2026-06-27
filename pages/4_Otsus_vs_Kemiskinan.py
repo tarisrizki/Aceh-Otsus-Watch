@@ -3,24 +3,22 @@ import streamlit as st
 import polars as pl
 import pandas as pd
 import numpy as np
+from streamlit_echarts import st_echarts
 import plotly.graph_objects as go
 import plotly.express as px
 from utils.loader import load_otsus_total, load_otsus_kabupaten, load_kemiskinan_kabupaten, tampilkan_catatan_sumber
 from utils.ui_components import PREMIUM_CSS, page_header
 
-st.set_page_config(page_title="Otsus vs Kemiskinan | Aceh Otsus Watch", page_icon="📉", layout="wide")
+st.set_page_config(page_title="Otsus vs Kemiskinan | Aceh Otsus Watch", layout="wide")
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
-st.markdown(page_header("Rp 104 Triliun vs Kemiskinan — Apa yang Berubah?", "Evaluasi dampak Dana Otonomi Khusus terhadap pengentasan kemiskinan di Aceh", "📉"), unsafe_allow_html=True)
+st.markdown(page_header("Rp 104 Triliun vs Kemiskinan — Apa yang Berubah?", "Evaluasi dampak Dana Otonomi Khusus terhadap pengentasan kemiskinan di Aceh"), unsafe_allow_html=True)
 
 # ── Key Stats ────────────────────────────────────────────────────────────────
 st.markdown("""
-<div class="glass-card" style="text-align: center; border-color: rgba(255,107,157,0.5);">
-    <h3 style="color: #ff6b9d; margin-bottom: 0.2rem;">Tingkat Kemiskinan Aceh (Provinsi)</h3>
-    <h1 style="font-size: 3rem; margin: 0.5rem 0;">23,55% (2008) &nbsp; ➔ &nbsp; 12,64% (2024)</h1>
-    <p style="color: rgba(255,255,255,0.7); font-size: 1.1rem; margin-top: 1rem;">
-        ⚠️ Walaupun menerima lebih dari <strong>Rp 104 Triliun</strong> Dana Otsus, 
-        Aceh masih menjadi provinsi termiskin di Pulau Sumatera.
-    </p>
+<div class="glass-card">
+    <h3 style='color: #ff6b9d; margin-bottom: 0.2rem; text-align: center;'>Tingkat Kemiskinan Aceh (Provinsi)</h3>
+    <h1 style='font-size: 3rem; margin: 0.5rem 0; text-align: center; color: #fff;'>23,55% (2008) &nbsp; ➔ &nbsp; 12,64% (2024)</h1>
+    <p style='text-align: center; color: rgba(255,255,255,0.8);'>Walaupun menerima lebih dari <strong>Rp 104 Triliun</strong> Dana Otsus, Aceh masih menjadi provinsi termiskin di Pulau Sumatera.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -43,58 +41,73 @@ df_k_prov = pd.DataFrame({"tahun": tahun_kemiskinan, "pct_kemiskinan": pct_kemis
 df_otsus_pd = df_otsus_total.to_pandas()
 df_merged = pd.merge(df_otsus_pd, df_k_prov, on="tahun", how="left")
 
-fig = go.Figure()
+tahun_list = df_merged["tahun"].astype(str).tolist()
+otsus_list = df_merged["total_otsus_triliun"].tolist()
+kemiskinan_list = [None if pd.isna(x) else x for x in df_merged["pct_kemiskinan"].round(2).tolist()]
 
-# Bar chart (Otsus)
-fig.add_trace(go.Bar(
-    x=df_merged["tahun"],
-    y=df_merged["total_otsus_triliun"],
-    name="Total Otsus (Triliun Rp)",
-    marker_color="rgba(123, 47, 247, 0.7)",
-    yaxis="y1"
-))
+options = {
+    "backgroundColor": "transparent",
+    "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {"type": "cross"},
+        "backgroundColor": "#111111",
+        "borderColor": "rgba(255,255,255,0.1)",
+        "textStyle": {"color": "#fff", "fontFamily": "Inter"}
+    },
+    "legend": {
+        "data": ["Dana Otsus (Triliun Rp)", "Kemiskinan (%)"],
+        "textStyle": {"color": "rgba(255,255,255,0.7)", "fontFamily": "Inter"}
+    },
+    "grid": {"left": "3%", "right": "4%", "bottom": "3%", "containLabel": True},
+    "xAxis": [
+        {
+            "type": "category",
+            "data": tahun_list,
+            "axisPointer": {"type": "shadow"},
+            "axisLabel": {"color": "rgba(255,255,255,0.7)", "fontFamily": "Inter"}
+        }
+    ],
+    "yAxis": [
+        {
+            "type": "value",
+            "name": "Otsus (Triliun)",
+            "nameTextStyle": {"color": "#0A84FF"},
+            "splitLine": {"lineStyle": {"color": "rgba(255,255,255,0.05)"}},
+            "axisLabel": {"color": "#0A84FF", "fontFamily": "Inter"}
+        },
+        {
+            "type": "value",
+            "name": "Kemiskinan (%)",
+            "nameTextStyle": {"color": "#FF375F"},
+            "splitLine": {"show": False},
+            "axisLabel": {"formatter": "{value} %", "color": "#FF375F", "fontFamily": "Inter"}
+        }
+    ],
+    "series": [
+        {
+            "name": "Dana Otsus (Triliun Rp)",
+            "type": "bar",
+            "itemStyle": {"color": "#0A84FF"},
+            "data": otsus_list
+        },
+        {
+            "name": "Kemiskinan (%)",
+            "type": "line",
+            "yAxisIndex": 1,
+            "smooth": True,
+            "itemStyle": {"color": "#FF375F"},
+            "lineStyle": {"width": 3, "shadowColor": "rgba(255, 55, 95, 0.5)", "shadowBlur": 10},
+            "data": kemiskinan_list
+        }
+    ]
+}
 
-# Line chart (Kemiskinan)
-fig.add_trace(go.Scatter(
-    x=df_merged["tahun"],
-    y=df_merged["pct_kemiskinan"],
-    name="Kemiskinan (%)",
-    mode="lines+markers",
-    line=dict(color="#ff6b9d", width=3),
-    marker=dict(size=8),
-    yaxis="y2"
-))
-
-fig.update_layout(
-    template="plotly_dark",
-    paper_bgcolor="rgba(0,0,0,0)",
-    plot_bgcolor="rgba(0,0,0,0)",
-    font=dict(family="Inter"),
-    height=500,
-    margin=dict(l=0, r=0, t=30, b=10),
-    xaxis=dict(title="Tahun", tickmode="linear"),
-    yaxis=dict(
-        title="Dana Otsus (Triliun Rp)",
-        titlefont=dict(color="#b794f6"),
-        tickfont=dict(color="#b794f6"),
-    ),
-    yaxis2=dict(
-        title="Tingkat Kemiskinan (%)",
-        titlefont=dict(color="#ff6b9d"),
-        tickfont=dict(color="#ff6b9d"),
-        anchor="x",
-        overlaying="y",
-        side="right",
-        range=[0, 30]
-    ),
-    legend=dict(x=0.01, y=0.99, bgcolor="rgba(0,0,0,0.5)"),
-)
-st.plotly_chart(fig, use_container_width=True)
+st_echarts(options=options, height="500px")
 
 # ── Pertanyaan Kritis ────────────────────────────────────────────────────────
 st.markdown("""
-<div class="glass-card" style="background: rgba(255,210,0,0.1); border-color: rgba(255,210,0,0.3);">
-    <h4 style="color: #ffd200;">🤔 Pertanyaan Kritis</h4>
+<div class="glass-card" style="background: rgba(255,159,10,0.1); border-color: rgba(255,159,10,0.3);">
+    <h4 style="color: #FF9F0A;">Pertanyaan Kritis</h4>
     <p style="color: rgba(255,255,255,0.9);">
         Apakah penurunan kemiskinan dari 23% ke 12% ini sepadan dengan kucuran dana Rp 104 Triliun? 
         Atau penurunan ini hanyalah tren alamiah yang juga dialami oleh provinsi lain tanpa Dana Otsus?
@@ -129,33 +142,34 @@ if not df_kemiskinan.is_empty() and not df_otsus_kab.is_empty():
             "gk_2008": "Rp {:,.0f}", 
             "gk_2022": "Rp {:,.0f}",
             "total_otsus_miliar": "{:,.1f}"
-        }), use_container_width=True, height=450)
+        }), width="stretch", height=450)
         
     with col2:
         st.markdown("#### Kenaikan Garis Kemiskinan vs Total Otsus Diterima")
         df_compare = df_compare.with_columns(
             (pl.col("gk_2022") - pl.col("gk_2008")).alias("delta_gk")
-        )
-        fig2 = px.scatter(
+        ).sort("delta_gk", descending=False) # Ascending for horizontal bar chart
+        
+        fig2 = px.bar(
             df_compare.to_pandas(), 
-            x="total_otsus_miliar", y="delta_gk",
-            text="kabupaten",
-            size="total_otsus_miliar",
+            x="delta_gk", y="kabupaten",
+            orientation="h",
             color="delta_gk",
-            color_continuous_scale=["#38ef7d", "#ffd200", "#ef4444"],
+            color_continuous_scale=["#30D158", "#FF9F0A", "#FF375F"], # Hijau (Rendah) -> Merah (Tinggi)
             labels={
-                "total_otsus_miliar": "Total Otsus (Miliar Rp)", 
-                "delta_gk": "Kenaikan Garis Kemiskinan (Rp)"
+                "delta_gk": "Kenaikan Garis Kemiskinan (Rp)", 
+                "kabupaten": ""
             }
         )
-        fig2.update_traces(textposition='top center', marker=dict(line=dict(width=1, color='White')))
+        fig2.update_traces(marker_line_width=0)
         fig2.update_layout(
-            template="plotly_dark",
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(family="Inter"),
+            font=dict(family="Inter", color="rgba(255,255,255,0.8)"),
             height=450,
             margin=dict(l=0, r=20, t=10, b=10),
+            xaxis=dict(showgrid=False, zeroline=False),
+            yaxis=dict(gridcolor="rgba(255,255,255,0.05)", zeroline=False)
         )
         st.plotly_chart(fig2, use_container_width=True)
 

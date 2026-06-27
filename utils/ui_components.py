@@ -8,10 +8,10 @@ html, body, [class*="css"] {
     font-family: 'Inter', sans-serif !important;
 }
 .stApp {
-    background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 40%, #16213e 100%);
+    background-color: #000000 !important;
 }
 .stSidebar > div:first-child {
-    background: linear-gradient(180deg, #0f0c29 0%, #1a1a2e 100%);
+    background-color: #111111 !important;
     border-right: 1px solid rgba(255,255,255,0.05);
 }
 
@@ -21,13 +21,11 @@ html, body, [class*="css"] {
     animation: fadeIn 0.6s ease-out;
 }
 .page-title {
-    font-size: 2rem;
+    font-size: 2.2rem;
     font-weight: 700;
-    background: linear-gradient(135deg, #00d2ff, #7b2ff7);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: rgba(255, 255, 255, 0.95);
     margin-bottom: 0.3rem;
+    letter-spacing: -0.5px;
 }
 .page-desc {
     font-size: 0.95rem;
@@ -37,10 +35,10 @@ html, body, [class*="css"] {
 
 /* Glass card */
 .glass-card {
-    background: rgba(255,255,255,0.04);
+    background: rgba(255, 255, 255, 0.03);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255,255,255,0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     padding: 1.5rem;
     margin: 1rem 0;
@@ -51,29 +49,7 @@ html, body, [class*="css"] {
     box-shadow: 0 8px 32px rgba(0,0,0,0.2);
 }
 
-/* Metric mini cards */
-.mini-metric {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px;
-    padding: 1.2rem;
-    text-align: center;
-    transition: all 0.3s ease;
-}
-.mini-metric:hover {
-    transform: translateY(-2px);
-    border-color: rgba(255,255,255,0.15);
-}
-.mini-metric-value {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #fff;
-}
-.mini-metric-label {
-    font-size: 0.78rem;
-    color: rgba(255,255,255,0.45);
-    margin-top: 0.2rem;
-}
+
 
 /* Data table styling */
 .data-table-header {
@@ -118,21 +94,22 @@ h1, h2, h3 { color: #fff !important; }
 """
 
 
-def page_header(title: str, description: str, icon: str = ""):
+def page_header(title: str, description: str):
     """Render a styled page header."""
     return f"""
     <div class="page-header">
-        <div class="page-title">{icon} {title}</div>
+        <div class="page-title">{title}</div>
         <div class="page-desc">{description}</div>
     </div>
     """
 
-
-def mini_metric_card(value: str, label: str, color: str = "#00d2ff"):
-    """Render a mini metric card."""
+def apple_metric_card(title: str, value: str, subtitle: str = ""):
     return f"""
-    <div class="mini-metric">
-        <div class="mini-metric-value" style="color: {color};">{value}</div>
-        <div class="mini-metric-label">{label}</div>
+    <div class="glass-card" style="padding: 1.5rem; text-align: left;">
+        <div style="font-size: 0.95rem; font-weight: 500; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem;">{title}</div>
+        <div style="font-size: 2.2rem; font-weight: 700; color: #fff; letter-spacing: -1px; margin-bottom: 0.2rem;">{value}</div>
+        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.4);">{subtitle}</div>
     </div>
     """
+
+

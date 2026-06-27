@@ -61,7 +61,7 @@ INSTRUKSI:
   per kabupaten belum tersedia publik, hanya data total provinsi
 - Query hanya boleh SELECT (tidak INSERT/UPDATE/DELETE)
 - Sampaikan insight kritis jika relevan: apakah dana besar = hasil bagus?
-"""
+
 CONTOH FORMAT JAWABAN:
 <SQL>
 SELECT kabupaten, ROUND(dana_otsus_miliar, 2) AS dana_miliar
@@ -74,7 +74,9 @@ LIMIT 5
 Berdasarkan data, lima kabupaten dengan penerimaan Otsus tertinggi pada 2020 adalah...
 """
 
-
+def is_groq_configured() -> bool:
+    """Cek apakah API key Groq sudah diset."""
+    return bool(GROQ_API_KEY)
 def chat_with_data(
     user_message: str,
     chat_history: list[dict] = None,

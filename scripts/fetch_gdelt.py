@@ -12,7 +12,7 @@ from utils.gdelt_client import fetch_gdelt_for_topic
 from utils.constants import ACEH_KEYWORDS_GDELT
 
 PROCESSED = Path("data/processed")
-DB_PATH = "data/aceh_intelligence.duckdb"
+DB_PATH = "data/aceh_otsus.duckdb"
 
 
 def main():
@@ -48,13 +48,13 @@ def main():
         conn.close()
         print("✅ DuckDB tabel: gdelt_articles")
     else:
-        print("\n⚠️  Tidak ada data GDELT. Buat tabel kosong sebagai fallback...")
+        print("\n⚠️  Tidak ada data berita ditemukan. Buat tabel kosong sebagai fallback...")
         conn = duckdb.connect(DB_PATH)
         conn.execute("""
             CREATE TABLE IF NOT EXISTS gdelt_articles (
                 url VARCHAR, title VARCHAR, domain VARCHAR,
                 seendate VARCHAR, language VARCHAR, sourcecountry VARCHAR,
-                topic VARCHAR, keyword_used VARCHAR
+                topic VARCHAR, keyword_used VARCHAR, tone DOUBLE
             )
         """)
         conn.close()

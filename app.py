@@ -3,34 +3,18 @@ Aceh Otsus Watch
 Home Page — Premium Modern Dashboard
 """
 import streamlit as st
-import polars as pl
-from pathlib import Path
+from utils.ui_components import apple_metric_card, PREMIUM_CSS
 
 # ── Page Config ──────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="Aceh Otsus Watch",
-    page_icon="🏛️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# ── Premium CSS ──────────────────────────────────────────────────────────────
+st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-
-/* ── Global ── */
-html, body, [class*="css"] {
-    font-family: 'Inter', sans-serif !important;
-}
-.stApp {
-    background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 40%, #16213e 100%);
-}
-.stSidebar > div:first-child {
-    background: linear-gradient(180deg, #0f0c29 0%, #1a1a2e 100%);
-    border-right: 1px solid rgba(255,255,255,0.05);
-}
-
 /* ── Hero Section ── */
 .hero-container {
     text-align: center;
@@ -38,26 +22,23 @@ html, body, [class*="css"] {
     animation: fadeInDown 0.8s ease-out;
 }
 .hero-title {
-    font-size: 3rem;
+    font-size: 3.5rem;
     font-weight: 800;
-    background: linear-gradient(135deg, #ffd200, #ff6b9d);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: #ffffff;
     margin-bottom: 0.5rem;
     letter-spacing: -0.02em;
 }
 .hero-subtitle {
     font-size: 1.3rem;
-    color: rgba(255,255,255,0.7);
+    color: #8e8e93;
     font-weight: 400;
     letter-spacing: 0.02em;
 }
 .hero-badge {
     display: inline-block;
-    background: rgba(255,210,0,0.15);
-    border: 1px solid rgba(255,210,0,0.3);
-    color: #ffd200;
+    background: rgba(10, 132, 255, 0.15);
+    border: 1px solid rgba(10, 132, 255, 0.3);
+    color: #0A84FF;
     padding: 0.4rem 1rem;
     border-radius: 20px;
     font-size: 0.85rem;
@@ -163,14 +144,16 @@ html, body, [class*="css"] {
 
 /* ── Info Box ── */
 .info-box {
-    background: rgba(0, 210, 255, 0.05);
-    border: 1px solid rgba(0, 210, 255, 0.2);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 16px;
     padding: 1.5rem 2rem;
     margin: 2rem 0;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
 }
 .info-box h4 {
-    color: #00d2ff !important;
+    color: #ffffff !important;
     margin-top: 0 !important;
     margin-bottom: 0.5rem !important;
 }
@@ -221,53 +204,23 @@ h1, h2, h3 {
 # ── Hero Section ─────────────────────────────────────────────────────────────
 st.markdown("""
 <div class="hero-container">
-    <div class="hero-title">🏛️ Aceh Otsus Watch</div>
+    <div class="hero-title">Aceh Otsus Watch</div>
     <div class="hero-subtitle">Rp104 Triliun. 16 Tahun. Hasilnya Apa?</div>
     <div class="hero-badge">EVALUASI DANA OTONOMI KHUSUS ACEH 2008–2026</div>
 </div>
 """, unsafe_allow_html=True)
 
 # ── Metric Cards ─────────────────────────────────────────────────────────────
-st.markdown("""
-<div class="metric-grid">
-    <div class="metric-card gold">
-        <div class="metric-icon">💰</div>
-        <div class="metric-value">Rp 104,23 T</div>
-        <div class="metric-label">Total Dana Otsus Diterima</div>
-        <div class="metric-delta">Akumulasi 2008–2024</div>
-    </div>
-    <div class="metric-card red">
-        <div class="metric-icon">⏳</div>
-        <div class="metric-value">2027</div>
-        <div class="metric-label">Tahun Berakhir</div>
-        <div class="metric-delta delta-down">↓ 1 tahun lagi</div>
-    </div>
-    <div class="metric-card emerald">
-        <div class="metric-icon">📉</div>
-        <div class="metric-value">12,64%</div>
-        <div class="metric-label">Kemiskinan Aceh (2024)</div>
-        <div class="metric-delta delta-up">Turun dari 23,55% (2008)</div>
-    </div>
-    <div class="metric-card blue">
-        <div class="metric-icon">🏛️</div>
-        <div class="metric-value">23</div>
-        <div class="metric-label">Kabupaten/Kota Dianalisis</div>
-        <div class="metric-delta">Provinsi Aceh</div>
-    </div>
-</div>
-""", unsafe_allow_html=True)
+cols = st.columns(4)
+with cols[0]:
+    st.markdown(apple_metric_card("Total Dana Otsus Diterima", "Rp 104,23 T", "Akumulasi 2008–2024"), unsafe_allow_html=True)
+with cols[1]:
+    st.markdown(apple_metric_card("Tahun Berakhir", "2027", "↓ 1 tahun lagi"), unsafe_allow_html=True)
+with cols[2]:
+    st.markdown(apple_metric_card("Kemiskinan Aceh (2024)", "12,64%", "Turun dari 23,55% (2008)"), unsafe_allow_html=True)
+with cols[3]:
+    st.markdown(apple_metric_card("Kabupaten/Kota Dianalisis", "23", "Provinsi Aceh"), unsafe_allow_html=True)
 
-# ── Info Box ─────────────────────────────────────────────────────────────────
-st.markdown("""
-<div class="info-box">
-    <h4>Mengapa platform ini dibuat?</h4>
-    <p>Aceh menerima dana khusus senilai <strong>Rp 104 triliun lebih</strong> sejak 2008. 
-    Namun hingga 2024, Aceh masih menjadi <strong>provinsi termiskin di Sumatera</strong>. 
-    Dana Otsus berakhir permanen di <strong>2027</strong> — tinggal satu tahun lagi.</p>
-    <p style="margin-bottom: 0;">Platform ini menyajikan analisis data untuk menjawab satu pertanyaan kritis:<br>
-    <em>uang sebesar itu sudah dipakai untuk apa, dan apa dampaknya terhadap rakyat Aceh?</em></p>
-</div>
-""", unsafe_allow_html=True)
 
 # ── Section: Features ────────────────────────────────────────────────────────
 st.markdown("""
@@ -277,40 +230,47 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="feature-grid">
-    <div class="feature-card">
-        <div class="feature-icon">💰</div>
-        <div class="feature-title">Total Dana Otsus</div>
-        <div class="feature-desc">Tren penerimaan Dana Otsus Aceh dari APBN 2008-2026. Periode 2% DAU vs 1% DAU.</div>
+st.markdown("<br>", unsafe_allow_html=True)
+c1, c2, c3 = st.columns(3)
+with c1:
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Total Dana Otsus</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Tren penerimaan Dana Otsus Aceh dari APBN 2008-2026. Periode 2% DAU vs 1% DAU.</p>
     </div>
-    <div class="feature-card">
-        <div class="feature-icon">🗺️</div>
-        <div class="feature-title">Distribusi per Kabupaten</div>
-        <div class="feature-desc">Melihat kabupaten mana yang paling banyak menerima dana Otsus (2008-2020).</div>
+    """, unsafe_allow_html=True)
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Otsus vs Kemiskinan</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Membandingkan kucuran triliunan rupiah dengan tren kemiskinan per kabupaten.</p>
     </div>
-    <div class="feature-card">
-        <div class="feature-icon">📊</div>
-        <div class="feature-title">Efektivitas IPM</div>
-        <div class="feature-desc">Menganalisis seberapa efisien konversi Dana Otsus menjadi peningkatan Indeks Pembangunan Manusia.</div>
+    """, unsafe_allow_html=True)
+with c2:
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Distribusi per Kabupaten</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Melihat kabupaten mana yang paling banyak menerima dana Otsus (2008-2020).</p>
     </div>
-    <div class="feature-card">
-        <div class="feature-icon">📉</div>
-        <div class="feature-title">Otsus vs Kemiskinan</div>
-        <div class="feature-desc">Membandingkan kucuran triliunan rupiah dengan tren kemiskinan per kabupaten.</div>
+    """, unsafe_allow_html=True)
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Validasi Media</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Sentimen GDELT. Apakah klaim sukses pemerintah sesuai dengan realita berita?</p>
     </div>
-    <div class="feature-card">
-        <div class="feature-icon">📰</div>
-        <div class="feature-title">Validasi Media</div>
-        <div class="feature-desc">Sentimen GDELT. Apakah klaim sukses pemerintah sesuai dengan realita yang dilaporkan media?</div>
+    """, unsafe_allow_html=True)
+with c3:
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Efektivitas IPM</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Menganalisis seberapa efisien konversi Dana Otsus menjadi peningkatan IPM.</p>
     </div>
-    <div class="feature-card">
-        <div class="feature-icon">🤖</div>
-        <div class="feature-title">Tanya Otsus (AI)</div>
-        <div class="feature-desc">Tanyakan data langsung kepada AI. Contoh: "Kabupaten mana yang paling efisien?"</div>
+    """, unsafe_allow_html=True)
+    st.markdown("""
+    <div class="glass-card">
+        <h4 style="margin-top:0;">Tanya Otsus (AI)</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Tanyakan data langsung kepada AI. Contoh: 'Kabupaten mana yang paling efisien?'</p>
     </div>
-</div>
-""", unsafe_allow_html=True)
+    """, unsafe_allow_html=True)
 
 # ── Footer ───────────────────────────────────────────────────────────────────
 from utils.loader import tampilkan_catatan_sumber

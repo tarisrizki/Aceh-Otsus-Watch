@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DUCKDB_PATH = os.getenv("DUCKDB_PATH", "data/aceh_intelligence.duckdb")
+DUCKDB_PATH = os.getenv("DUCKDB_PATH", "data/aceh_otsus.duckdb")
 
 
 def get_connection() -> duckdb.DuckDBPyConnection:
