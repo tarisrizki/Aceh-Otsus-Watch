@@ -2,11 +2,12 @@
 import polars as pl
 from pathlib import Path
 import duckdb
+import streamlit as st
 from utils.db import get_connection, close_connection
 
 PROCESSED_DIR = Path("data/processed")
 
-
+@st.cache_data(ttl=3600)
 def _safe_load(filename: str) -> pl.DataFrame:
     """Load Parquet file dengan error handling."""
     path = PROCESSED_DIR / filename
@@ -30,6 +31,9 @@ def load_otsus_total() -> pl.DataFrame:
 def load_kemiskinan_kabupaten() -> pl.DataFrame:
     return _safe_load("kemiskinan_kabupaten.parquet")
 
+def load_kemiskinan_provinsi() -> pl.DataFrame:
+    return _safe_load("kemiskinan_provinsi.parquet")
+
 
 def load_ipm_kabupaten() -> pl.DataFrame:
     df = _safe_load("ipm_kabupaten.parquet")
@@ -42,6 +46,12 @@ def load_ipm_kabupaten() -> pl.DataFrame:
 
 def load_gdelt() -> pl.DataFrame:
     return _safe_load("gdelt_aceh.parquet")
+
+def load_pad_aceh() -> pl.DataFrame:
+    return _safe_load("pad_aceh.parquet")
+
+def load_pad_sumatera() -> pl.DataFrame:
+    return _safe_load("pad_sumatera.parquet")
 
 
 def query_duckdb(sql: str) -> pl.DataFrame:
@@ -60,6 +70,7 @@ def query_duckdb(sql: str) -> pl.DataFrame:
         close_connection(conn)
 
 
+@st.cache_data(ttl=3600)
 def get_kabupaten_list() -> list[str]:
     """Return daftar unik kabupaten dari data Otsus."""
     df = load_otsus_kabupaten()
@@ -68,7 +79,7 @@ def get_kabupaten_list() -> list[str]:
         return KABUPATEN_ACEH
     return sorted(df["kabupaten"].unique().to_list())
 
-
+@st.cache_data(ttl=3600)
 def get_tahun_list() -> list[int]:
     """Return daftar tahun yang tersedia."""
     df = load_otsus_kabupaten()

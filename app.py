@@ -3,11 +3,12 @@ Aceh Otsus Watch
 Home Page — Premium Modern Dashboard
 """
 import streamlit as st
-from utils.ui_components import apple_metric_card, PREMIUM_CSS
+from utils.ui_components import apple_metric_card, PREMIUM_CSS, page_header
 
 # ── Page Config ──────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Aceh Otsus Watch",
+    page_title="OtsusImpact | Aceh Fiscal Intelligence",
+    page_icon="🏛️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -204,16 +205,29 @@ h1, h2, h3 {
 # ── Hero Section ─────────────────────────────────────────────────────────────
 st.markdown("""
 <div class="hero-container">
-    <div class="hero-title">Aceh Otsus Watch</div>
-    <div class="hero-subtitle">Rp104 Triliun. 16 Tahun. Hasilnya Apa?</div>
+    <div class="hero-title">OtsusImpact</div>
+    <div class="hero-subtitle">Aceh Fiscal Intelligence Platform</div>
     <div class="hero-badge">EVALUASI DANA OTONOMI KHUSUS ACEH 2008–2026</div>
 </div>
 """, unsafe_allow_html=True)
 
 # ── Metric Cards ─────────────────────────────────────────────────────────────
+from utils.loader import load_otsus_total
+df_otsus_total_raw = load_otsus_total()
+if not df_otsus_total_raw.is_empty():
+    df_otsus = df_otsus_total_raw.to_pandas()
+    total_otsus_triliun = df_otsus["total_otsus_triliun"].sum()
+    min_year = df_otsus["tahun"].min()
+    max_year = df_otsus["tahun"].max()
+    metric_title = f"Rp {total_otsus_triliun:.2f} T"
+    metric_sub = f"Akumulasi {min_year}–{max_year}"
+else:
+    metric_title = "Data Kosong"
+    metric_sub = "-"
+
 cols = st.columns(4)
 with cols[0]:
-    st.markdown(apple_metric_card("Total Dana Otsus Diterima", "Rp 104,23 T", "Akumulasi 2008–2024"), unsafe_allow_html=True)
+    st.markdown(apple_metric_card("Total Dana Otsus", metric_title, metric_sub), unsafe_allow_html=True)
 with cols[1]:
     st.markdown(apple_metric_card("Tahun Berakhir", "2027", "↓ 1 tahun lagi"), unsafe_allow_html=True)
 with cols[2]:
@@ -235,40 +249,34 @@ c1, c2, c3 = st.columns(3)
 with c1:
     st.markdown("""
     <div class="glass-card">
-        <h4 style="margin-top:0;">Total Dana Otsus</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Tren penerimaan Dana Otsus Aceh dari APBN 2008-2026. Periode 2% DAU vs 1% DAU.</p>
+        <h4 style="margin-top:0;">1. Alokasi & Distribusi</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Tren penerimaan Dana Otsus Aceh dan Ketergantungan Fiskal (Otsus vs PAD).</p>
     </div>
     """, unsafe_allow_html=True)
     st.markdown("""
     <div class="glass-card">
-        <h4 style="margin-top:0;">Otsus vs Kemiskinan</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Membandingkan kucuran triliunan rupiah dengan tren kemiskinan per kabupaten.</p>
+        <h4 style="margin-top:0;">4. Forecasting 2027 (ML)</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Proyeksi Machine Learning untuk kemiskinan dan IPM pasca berakhirnya Otsus.</p>
     </div>
     """, unsafe_allow_html=True)
 with c2:
     st.markdown("""
     <div class="glass-card">
-        <h4 style="margin-top:0;">Distribusi per Kabupaten</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Melihat kabupaten mana yang paling banyak menerima dana Otsus (2008-2020).</p>
+        <h4 style="margin-top:0;">2. Dampak Sosiokonomi</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Membandingkan efektivitas pengentasan kemiskinan dan IPM Aceh vs Rata-rata Nasional.</p>
     </div>
     """, unsafe_allow_html=True)
     st.markdown("""
     <div class="glass-card">
-        <h4 style="margin-top:0;">Validasi Media</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Sentimen GDELT. Apakah klaim sukses pemerintah sesuai dengan realita berita?</p>
+        <h4 style="margin-top:0;">5. AI & Laporan PDF</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Tanya data langsung kepada AI Groq LLM atau unduh ringkasan eksekutif PDF.</p>
     </div>
     """, unsafe_allow_html=True)
 with c3:
     st.markdown("""
     <div class="glass-card">
-        <h4 style="margin-top:0;">Efektivitas IPM</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Menganalisis seberapa efisien konversi Dana Otsus menjadi peningkatan IPM.</p>
-    </div>
-    """, unsafe_allow_html=True)
-    st.markdown("""
-    <div class="glass-card">
-        <h4 style="margin-top:0;">Tanya Otsus (AI)</h4>
-        <p style="font-size: 0.9rem; color: #8e8e93;">Tanyakan data langsung kepada AI. Contoh: 'Kabupaten mana yang paling efisien?'</p>
+        <h4 style="margin-top:0;">3. Opini Publik (NLP)</h4>
+        <p style="font-size: 0.9rem; color: #8e8e93;">Analisis sentimen Media menggunakan IndoBERT. Menangkap realita opini masyarakat.</p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -279,7 +287,7 @@ tampilkan_catatan_sumber()
 
 st.markdown("""
 <div class="footer">
-    Aceh Otsus Watch • Dibangun dengan data terbuka 100% gratis<br>
-    OpenData Aceh • BPKA Aceh • GDELT • Groq AI
+    OtsusImpact • Dibangun dengan data terbuka 100% gratis<br>
+    OpenData Aceh • BPKA Aceh • Google News RSS • Groq AI
 </div>
 """, unsafe_allow_html=True)

@@ -61,7 +61,7 @@ def build_search_index(conn: duckdb.DuckDBPyConnection):
         ),
         gdelt_data AS (
             SELECT
-                'GDELT Berita' AS sumber,
+                'Media Berita' AS sumber,
                 COALESCE(
                     (SELECT k.kabupaten FROM (
                         SELECT kabupaten FROM otsus_kabupaten GROUP BY kabupaten

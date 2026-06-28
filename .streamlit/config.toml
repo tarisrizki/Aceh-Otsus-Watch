@@ -1,0 +1,15 @@
+[server]
+# Enable fast rerun for instant UI updates when interacting with widgets
+fastRerun = true
+# Disable usage stats to save network requests on startup
+gatherUsageStats = false
+# Disable file watcher for static assets to reduce CPU overhead
+fileWatcherType = "none"
+
+[browser]
+# Optimize browser connection
+gatherUsageStats = false
+
+[client]
+# Default toolbar for dev mode
+toolbarMode = "developer"

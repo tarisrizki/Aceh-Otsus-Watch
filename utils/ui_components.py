@@ -79,9 +79,10 @@ html, body, [class*="css"] {
     font-weight: 500;
 }
 
-/* Text colors */
+/* Text colors & alignment */
 .stMarkdown, .stText, p, span, label { color: rgba(255,255,255,0.8) !important; }
-h1, h2, h3 { color: #fff !important; }
+p, .stMarkdown p { text-align: justify !important; line-height: 1.6; }
+h1, h2, h3 { color: #fff !important; text-align: left !important; }
 
 /* Plotly dark theme fix */
 .js-plotly-plot { border-radius: 12px; overflow: hidden; }
@@ -90,9 +91,54 @@ h1, h2, h3 { color: #fff !important; }
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* Metric Card */
+.metric-card-container {
+    padding: 1.5rem; 
+    text-align: left;
+}
+.metric-title {
+    font-size: 0.95rem; 
+    font-weight: 500; 
+    color: rgba(255,255,255,0.6); 
+    margin-bottom: 0.5rem;
+}
+.metric-value {
+    font-size: 2.2rem; 
+    font-weight: 700; 
+    color: #fff; 
+    letter-spacing: -1px; 
+    margin-bottom: 0.2rem;
+}
+.metric-subtitle {
+    font-size: 0.85rem; 
+    color: rgba(255,255,255,0.4);
+}
+
+/* Responsive Web Design (Mobile/Tablet) */
+@media screen and (max-width: 768px) {
+    .page-title {
+        font-size: 1.6rem;
+    }
+    .page-desc {
+        font-size: 0.85rem;
+    }
+    .glass-card {
+        padding: 1rem;
+        margin: 0.8rem 0;
+    }
+    .metric-card-container {
+        padding: 1rem;
+    }
+    .metric-title {
+        font-size: 0.85rem;
+    }
+    .metric-value {
+        font-size: 1.8rem;
+    }
+}
 </style>
 """
-
 
 def page_header(title: str, description: str):
     """Render a styled page header."""
@@ -105,10 +151,10 @@ def page_header(title: str, description: str):
 
 def apple_metric_card(title: str, value: str, subtitle: str = ""):
     return f"""
-    <div class="glass-card" style="padding: 1.5rem; text-align: left;">
-        <div style="font-size: 0.95rem; font-weight: 500; color: rgba(255,255,255,0.6); margin-bottom: 0.5rem;">{title}</div>
-        <div style="font-size: 2.2rem; font-weight: 700; color: #fff; letter-spacing: -1px; margin-bottom: 0.2rem;">{value}</div>
-        <div style="font-size: 0.85rem; color: rgba(255,255,255,0.4);">{subtitle}</div>
+    <div class="glass-card metric-card-container">
+        <div class="metric-title">{title}</div>
+        <div class="metric-value">{value}</div>
+        <div class="metric-subtitle">{subtitle}</div>
     </div>
     """
 

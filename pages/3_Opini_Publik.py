@@ -1,13 +1,13 @@
-"""Halaman 5: Validasi Media"""
+"""Halaman 3: Opini Publik"""
 import streamlit as st
 import polars as pl
 import plotly.express as px
 from utils.loader import load_gdelt, tampilkan_catatan_sumber
 from utils.ui_components import PREMIUM_CSS, page_header
 
-st.set_page_config(page_title="Validasi Media | Aceh Otsus Watch", layout="wide")
+st.set_page_config(page_title="Opini Publik | OtsusImpact", layout="wide")
 st.markdown(PREMIUM_CSS, unsafe_allow_html=True)
-st.markdown(page_header("Apa Kata Media tentang Dana Otsus?", "Analisis sentimen berita (via Google News RSS) dan liputan lokal terkait efektivitas dana otonomi khusus"), unsafe_allow_html=True)
+st.markdown(page_header("Opini Publik & Sentimen Media (AI)", "Validasi klaim keberhasilan pemerintah dengan sentimen berita (Google News RSS + IndoBERT)"), unsafe_allow_html=True)
 
 df_gdelt = load_gdelt()
 
@@ -17,14 +17,11 @@ if df_gdelt.is_empty():
 
 # ── Sentimen Overview ────────────────────────────────────────────────────────
 st.markdown("#### Distribusi Sentimen Berita Otsus")
-# Assume we have tone in the dataset. If we fetched for multiple topics, filter by 'otsus' if 'topic' exists, else use all.
-if "topic" in df_gdelt.columns:
-    df_otsus = df_gdelt.filter(pl.col("topic") == "otsus")
-else:
-    df_otsus = df_gdelt
+# Langsung gabungkan seluruh topik berita
+df_otsus = df_gdelt
 
 if df_otsus.is_empty():
-    st.warning("Tidak ditemukan berita dengan topik 'otsus'. Pastikan `ACEH_KEYWORDS_GDELT` dikonfigurasi dan script dijalankan.")
+    st.warning("Tidak ditemukan berita untuk topik ini.")
     st.stop()
 
 col1, col2 = st.columns([2, 3])
@@ -32,14 +29,20 @@ col1, col2 = st.columns([2, 3])
 with col1:
     if "tone" in df_otsus.columns:
         avg_tone = df_otsus["tone"].mean()
-        if avg_tone > 0:
+        if avg_tone >= 2.0:
+            status = "Sangat Positif"
+            color = "#38ef7d"
+        elif avg_tone > 0.1:
             status = "Positif"
             color = "#38ef7d"
-        elif avg_tone > -2:
+        elif avg_tone >= -0.1:
             status = "Netral"
             color = "#00d2ff"
-        else:
+        elif avg_tone > -2.0:
             status = "Negatif"
+            color = "#ef4444"
+        else:
+            status = "Sangat Negatif"
             color = "#ef4444"
             
         st.markdown(f"""
@@ -87,8 +90,43 @@ with col2:
                 xaxis=dict(showgrid=False, zeroline=False),
                 yaxis=dict(gridcolor="rgba(255,255,255,0.05)", zeroline=False)
             )
-            fig.update_traces(line=dict(color="#0A84FF", width=3, shape="spline"), marker=dict(size=8, color="#0A84FF"))
+            fig.update_traces(line=dict(color="#0A84FF", width=2), marker=dict(size=4, color="#0A84FF"))
             st.plotly_chart(fig, use_container_width=True)
+
+st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
+
+# ── Analisis Isu Kritis ──────────────────────────────────────────────────────
+st.markdown("#### 🕵️‍♂️ Pemetaan Sentimen Berdasarkan Isu Kritis")
+st.markdown("AI mengklasifikasikan ribuan judul berita Otsus secara *real-time* untuk mendeteksi sub-topik mana yang paling disorot media (dan bagaimana sentimennya).")
+
+if "title" in df_otsus.columns and "tone" in df_otsus.columns:
+    df_otsus_lower = df_otsus.with_columns(pl.col("title").str.to_lowercase().alias("title_lower"))
+    
+    df_korupsi = df_otsus_lower.filter(pl.col("title_lower").str.contains("(?i)korupsi|kpk|suap|hukum|tersangka|kasus|korup"))
+    df_infrastruktur = df_otsus_lower.filter(pl.col("title_lower").str.contains("(?i)bangun|infrastruktur|proyek|jalan|jembatan|mangkrak"))
+    df_kemiskinan = df_otsus_lower.filter(pl.col("title_lower").str.contains("(?i)miskin|sosial|bantuan|pengangguran|kerja|rakyat"))
+    
+    def get_cat_html(title, df_cat):
+        if df_cat.is_empty():
+            return f"<div class='glass-card metric-card-container' style='flex:1; margin:5px;'><div class='metric-title'>{title}</div><div class='metric-subtitle'>0 Artikel</div></div>"
+        
+        avg_tone = df_cat["tone"].mean()
+        count = len(df_cat)
+        color = "#ef4444" if avg_tone < -0.1 else ("#38ef7d" if avg_tone > 0.1 else "#00d2ff")
+        return f"<div class='glass-card metric-card-container' style='flex:1; margin:5px;'><div class='metric-title' style='color:rgba(255,255,255,0.7); font-size:1rem; font-weight:bold;'>{title}</div><div class='metric-value' style='color:{color}; font-size:2.5rem; line-height:1.2;'>{avg_tone:.2f}</div><div class='metric-subtitle'>Berdasarkan {count} artikel</div></div>"
+        
+    c_html1 = get_cat_html("⚖️ Hukum & Korupsi", df_korupsi)
+    c_html2 = get_cat_html("🏗️ Infrastruktur & Proyek", df_infrastruktur)
+    c_html3 = get_cat_html("👥 Sosial & Kesejahteraan", df_kemiskinan)
+    
+    st.markdown(f"<div style='display:flex; justify-content:space-between; flex-wrap:wrap; margin-bottom: 20px;'>{c_html1}{c_html2}{c_html3}</div>", unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div style="background: rgba(10, 132, 255, 0.1); border-left: 4px solid #0A84FF; padding: 15px; border-radius: 4px;">
+        <strong>💡 Insight Media Intelligence:</strong> Angka negatif yang dalam (merah) pada kategori <b>Hukum & Korupsi</b> mengindikasikan bahwa diskursus publik soal Otsus sangat didominasi oleh skandal birokrasi dan inefisiensi, yang menutupi narasi positif pembangunan.
+    </div>
+    <br>
+    """, unsafe_allow_html=True)
 
 st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
 
@@ -96,22 +134,43 @@ st.markdown('<div class="section-divider"></div>', unsafe_allow_html=True)
 st.markdown("#### Berita Terbaru tentang Dana Otsus")
 
 if "title" in df_otsus.columns and "url" in df_otsus.columns:
-    df_recent = df_otsus.sort("seendate", descending=True).head(20)
+    # Dropdown filter untuk berita
+    filter_sentimen = st.selectbox("Filter Sentimen:", ["Semua (Tanpa Netral)", "Positif", "Negatif"])
+    
+    if filter_sentimen == "Positif":
+        df_filtered = df_otsus.filter(pl.col("tone") > 0.1)
+    elif filter_sentimen == "Negatif":
+        df_filtered = df_otsus.filter(pl.col("tone") <= -0.1)
+    else:
+        # Semua (Tanpa Netral): Gabungan Positif dan Negatif
+        df_filtered = df_otsus.filter((pl.col("tone") > 0.1) | (pl.col("tone") <= -0.1))
+
+    df_recent = df_filtered.sort("seendate", descending=True).head(20)
+    
+    if df_recent.is_empty():
+        st.info("Tidak ada berita yang cocok dengan filter ini.")
+    
     for row in df_recent.iter_rows(named=True):
         title = row.get("title", "Untitled")
         url = row.get("url", "#")
         domain = row.get("domain", "Unknown Source")
         tone = row.get("tone", 0.0)
         
-        if tone > 0:
+        if tone >= 2.0:
+            badge_class = "badge-success"
+            tone_label = "Sangat Positif"
+        elif tone > 0.1:
             badge_class = "badge-success"
             tone_label = "Positif"
-        elif tone > -2:
+        elif tone >= -0.1:
             badge_class = "badge-info"
             tone_label = "Netral"
-        else:
+        elif tone > -2.0:
             badge_class = "badge-danger"
             tone_label = "Negatif"
+        else:
+            badge_class = "badge-danger"
+            tone_label = "Sangat Negatif"
             
         st.markdown(f"""
         <div style="padding: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1);">

@@ -1,18 +1,15 @@
 # GUI
 streamlit>=1.35.0
-streamlit-folium>=0.20.0
-
 # Data Processing (Modern Stack 2026)
 polars>=1.0.0
 duckdb>=1.1.0
 pandas>=2.0.0
 pyarrow>=15.0.0
 numpy>=1.26.0
-
-# Geospatial
-geopandas>=0.14.0
-folium>=0.17.0
-shapely>=2.0.0
+scikit-learn>=1.4.0
+fpdf2>=2.7.0
+pytest>=8.0.0
+ruff>=0.5.0
 
 # Data Quality
 # pandera is no longer used, validation is handled natively.
